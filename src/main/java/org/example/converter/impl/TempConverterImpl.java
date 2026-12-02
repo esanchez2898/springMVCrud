@@ -47,10 +47,12 @@ public class TempConverterImpl implements TempConverter {
 
         Optional<CategoryEntity> categoryEntityOptional = Optional.ofNullable(productEntity.getCategory());
 
-        if (categoryEntityOptional.isPresent()) {
+        /*if (categoryEntityOptional.isPresent()) {
             CategoryEntity categoryEntity = categoryEntityOptional.get();
             returnValue.setCategoryId(categoryEntity.getId());
-        }
+        }*/
+
+        categoryEntityOptional.ifPresent(categoryEntity -> returnValue.setCategoryId(categoryEntity.getId()));
 
         return returnValue;
     }
@@ -80,10 +82,12 @@ public class TempConverterImpl implements TempConverter {
 
         Optional<CustomerEntity> customerOptional = Optional.ofNullable(addressEntity.getCustomer());
 
-        if (customerOptional.isPresent()) {
-            CustomerEntity customerEntity = customerOptional.get();
-            returnValue.setCustomerId(customerEntity.getId());
-        }
+//        if (customerOptional.isPresent()) {
+//            CustomerEntity customerEntity = customerOptional.get();
+//            returnValue.setCustomerId(customerEntity.getId());
+//        }
+
+        customerOptional.ifPresent(customerEntity -> returnValue.setCustomerId(customerEntity.getId()));
 
         return returnValue;
     }

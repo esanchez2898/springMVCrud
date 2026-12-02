@@ -1,5 +1,24 @@
 package org.example.config;
 
+/* Si utilizas Spring Boot se configura automáticamente:
+- Hibernate.
+- EntityManagerFactory.
+- DataSource.
+- HikariCP (suponiendo que esté disponible, como ocurre con el starter habitual).
+- TransactionManager.
+- La integración con JPA.
+
+Tú solamente necesitas configurar tu conexión en application.properties:
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/online_store
+spring.datasource.username=postgres
+spring.datasource.password=${DB_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+No necesitas escribir manualmente los métodos entityManagerFactory(), getHikariDataSource() ni transactionManager() */
+
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.context.annotation.Bean;

@@ -4,25 +4,34 @@ import org.example.converter.TempConverter;
 import org.example.dto.CartItemDto;
 import org.example.dto.CustomerDto;
 import org.example.entity.CartItemEntity;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.repository.CartItemRepository;
 import org.example.service.CartItemService;
+import org.example.service.CartService;
 import org.example.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.security.auth.login.CredentialNotFoundException;
+import javax.swing.text.html.Option;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class CartItemServiceImpl implements CartItemService {
 
     private final CartItemRepository cartItemRepository;
     private final CustomerService customerService;
+    private final CartService cartService;
     private final TempConverter converter;
 
     @Autowired
-    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, TempConverter converter) {
+    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, CartService cartService, TempConverter converter) {
         this.cartItemRepository = cartItemRepository;
         this.customerService = customerService;
+        this.cartService = cartService;
         this.converter = converter;
     }
 
@@ -33,19 +42,35 @@ public class CartItemServiceImpl implements CartItemService {
         CustomerDto customer = customerService.getCurrentCustomer();
         Integer cartId = customer.getCartId();
 
+        List<CartItemDto> cartItemDtos = getAllByCartId(cartId);
         CartItemDto cartItemDto = new CartItemDto();
+
+        for (CartItemDto item : cartItemDtos) {
+            if (Objects.equals(item.getProductId(), productId)) {
+                 n = item.getQuantity() + 1;
+                 cartItemDto.setId(item.getId());
+            }
+        }
 
         cartItemDto.setCartId(cartId);
         cartItemDto.setProductId(productId);
         cartItemDto.setQuantity(n);
 
         CartItemEntity cartItemSaved = cartItemRepository.save(converter.dtoToEntity(cartItemDto));
+
+        cartService.refreshCartState(cartId);
+
         return converter.entityToDto(cartItemSaved);
     }
 
     @Override
     public void removeItem(Integer itemId) {
+        CartItemEntity cartItem = cartItemRepository.findById(itemId).orElseThrow(
+                () -> new InstanceNotFoundException("Item with id " + itemId + " was not found")
+        );
+        cartItemRepository.deleteById(cartItem.getId());
 
+        cartService.refreshCartState(cartItem.getCart().getId());
     }
 
     @Override
@@ -55,6 +80,12 @@ public class CartItemServiceImpl implements CartItemService {
 
     @Override
     public List<CartItemDto> getAllByCartId(Integer cartId) {
-        return List.of();
+        List<CartItemEntity> cartItems = cartItemRepository.findAllByCartId(cartId);
+        List<CartItemDto> returnValue = new ArrayList<>();
+
+        for (CartItemEntity item : cartItems) {
+            returnValue.add(converter.entityToDto(item));
+        }
+        return returnValue;
     }
 }

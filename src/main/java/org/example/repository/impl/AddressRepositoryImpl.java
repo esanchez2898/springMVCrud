@@ -22,7 +22,6 @@ public class AddressRepositoryImpl implements AddressRepository {
 
     @Override
     public List<AddressEntity> findAll() {
-
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<AddressEntity> criteriaQuery = criteriaBuilder.createQuery(AddressEntity.class);
         Root<AddressEntity> root = criteriaQuery.from(AddressEntity.class);

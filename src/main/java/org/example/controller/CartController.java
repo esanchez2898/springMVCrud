@@ -32,4 +32,16 @@ public class CartController {
         return new ResponseEntity<>(cartItemService.addItem(productId), HttpStatus.OK);
     }
 
+    @DeleteMapping(value = "/deleteItem/{itemId}")
+    public ResponseEntity<String> deleteItem(@PathVariable("itemId") Integer itemId) {
+        cartItemService.removeItem(itemId);
+        return new ResponseEntity<>("item id " + itemId + " was deleted", HttpStatus.OK);
+    }
+
+    @DeleteMapping(value = "/clearCart")
+    public ResponseEntity<String> clearCart() {
+        cartService.clearCart();
+        return new ResponseEntity<>("your cart has been clear", HttpStatus.OK);
+    }
+
 }
