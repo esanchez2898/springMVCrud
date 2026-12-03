@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import jakarta.inject.Provider;
+import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.CartDto;
 import org.example.dto.CustomerDto;
@@ -16,6 +17,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -101,6 +103,21 @@ public class CartServiceImpl implements CartService {
         Integer cartId = customer.getCartId();
 
         return getCartById(cartId);
+    }
+
+    @Override
+    public void removeProductFromAllCarts(Integer productId) {
+        // 1. TODO: get the ids of the carts that contain the product
+        List<Integer> cartIds = cartItemRepository.findCartIdsByProductId(productId);
+
+        // 2. TODO: delete the items of that product
+        cartItemRepository.deleteAllByProductId(productId);
+
+        // 3. TODO: for each cart id, recalculate its total
+
+        for (Integer cartId : cartIds) {
+            refreshCartState(cartId);
+        }
     }
 
 
