@@ -57,6 +57,21 @@ public class CartItemRepositoryImpl implements CartItemRepository {
     }
 
     @Override
+    public List<Integer> findCartIdsByProductId(Integer productId) {
+
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Integer> criteriaQuery = criteriaBuilder.createQuery(Integer.class);
+        Root<CartItemEntity> root = criteriaQuery.from(CartItemEntity.class);
+
+        Predicate predicate = criteriaBuilder.equal(root.get("product").get("id"), productId);
+
+        criteriaQuery.select(root.get("cart").get("id"));
+        criteriaQuery.distinct(true);
+
+        return entityManager.createQuery(criteriaQuery.where(predicate)).getResultList();
+    }
+
+    @Override
     public CartItemEntity save(CartItemEntity itemEntity) {
         if (itemEntity.getId() == null) {
             entityManager.persist(itemEntity);
@@ -83,6 +98,17 @@ public class CartItemRepositoryImpl implements CartItemRepository {
         Root<CartItemEntity> root = criteriaDelete.from(CartItemEntity.class);
 
         Predicate predicate = criteriaBuilder.equal(root.get("cart").get("id"), cartId);
+
+        entityManager.createQuery(criteriaDelete.where(predicate)).executeUpdate();
+    }
+
+    @Override
+    public void deleteAllByProductId(Integer productId) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaDelete<CartItemEntity> criteriaDelete = criteriaBuilder.createCriteriaDelete(CartItemEntity.class);
+        Root<CartItemEntity> root = criteriaDelete.from(CartItemEntity.class);
+
+        Predicate predicate = criteriaBuilder.equal(root.get("product").get("id"), productId);
 
         entityManager.createQuery(criteriaDelete.where(predicate)).executeUpdate();
     }
