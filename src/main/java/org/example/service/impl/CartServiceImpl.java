@@ -114,7 +114,19 @@ public class CartServiceImpl implements CartService {
         cartItemRepository.deleteAllByProductId(productId);
 
         // 3. TODO: for each cart id, recalculate its total
+        for (Integer cartId : cartIds) {
+            refreshCartState(cartId);
+        }
+    }
 
+    @Override
+    public void updateProductPriceFromAllCarts(Integer productId) {
+
+
+        // 1. TODO: get the ids of the carts that contain the product
+        List<Integer> cartIds = cartItemRepository.findCartIdsByProductId(productId);
+        System.out.println("inside!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!---");
+        // 3. TODO: for each cart id, recalculate its total
         for (Integer cartId : cartIds) {
             refreshCartState(cartId);
         }

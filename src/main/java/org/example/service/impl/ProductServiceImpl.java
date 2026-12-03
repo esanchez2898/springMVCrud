@@ -118,6 +118,8 @@ public class ProductServiceImpl implements ProductService {
 
         ProductEntity productEntitySaved = productRepository.save(productEntity);
 
+        cartService.updateProductPriceFromAllCarts(productId);
+
         return tempConverter.entityToDto(productEntitySaved);
     }
 

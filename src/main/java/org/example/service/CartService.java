@@ -10,5 +10,6 @@ public interface CartService {
     void refreshCartState(Integer cartId);
     CartDto provideMyCart();
     void removeProductFromAllCarts(Integer productId);
+    void updateProductPriceFromAllCarts(Integer productId);
 
 }

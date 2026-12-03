@@ -9,6 +9,7 @@ import org.example.repository.CartItemRepository;
 import org.example.service.CartItemService;
 import org.example.service.CartService;
 import org.example.service.CustomerService;
+import org.example.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,17 +27,21 @@ public class CartItemServiceImpl implements CartItemService {
     private final CustomerService customerService;
     private final CartService cartService;
     private final TempConverter converter;
+    private final ProductService productService;
 
     @Autowired
-    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, CartService cartService, TempConverter converter) {
+    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, CartService cartService, TempConverter converter, ProductService productService) {
         this.cartItemRepository = cartItemRepository;
         this.customerService = customerService;
         this.cartService = cartService;
         this.converter = converter;
+        this.productService = productService;
     }
 
     @Override
     public CartItemDto addItem(Integer productId) {
+
+        productService.getProductById(productId);
 
         int n = 1;
         CustomerDto customer = customerService.getCurrentCustomer();
