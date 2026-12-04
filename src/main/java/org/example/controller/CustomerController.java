@@ -54,11 +54,19 @@ public class CustomerController {
         return new ResponseEntity<>(customerService.updateCustomer(customerId, customerDto), HttpStatus.CREATED);
     }
 
-    @DeleteMapping(value = "/{id}")
+    @PutMapping(value = "/deactivate/{id}")
     @PreAuthorize(value = "hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<String> deleteCustomerById(@PathVariable("id") Integer customerId) {
-        customerService.deleteCustomerById(customerId);
-        return new ResponseEntity<>("Customer with id " + customerId + " was successfully deleted", HttpStatus.OK);
+    public ResponseEntity<String> deactivateCustomerById(@PathVariable("id") Integer customerId) {
+        customerService.deactivateCustomerById(customerId);
+        return new ResponseEntity<>("Customer with id " + customerId + " was successfully deactivated", HttpStatus.OK);
     }
+
+    @PutMapping(value = "/activate/{id}")
+    @PreAuthorize(value = "hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<String> activateCustomerById(@PathVariable("id") Integer customerId) {
+        customerService.activateCustomerById(customerId);
+        return new ResponseEntity<>("Customer with id " + customerId + " was successfully activated", HttpStatus.OK);
+    }
+
 
 }

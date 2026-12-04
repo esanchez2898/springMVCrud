@@ -141,4 +141,23 @@ public class CustomerServiceImpl implements CustomerService {
         customerRepository.deleteById(customerId);
 
     }
+
+    @Override
+    public void deactivateCustomerById(Integer customerId) {
+
+        CustomerDto customerDto = getCustomerById(customerId);
+
+        Integer userId = customerDto.getUserId();
+        userService.deactivateUserById(userId);
+
+    }
+
+    @Override
+    public void activateCustomerById(Integer customerId) {
+        CustomerDto customerDto = getCustomerById(customerId);
+
+        Integer userId = customerDto.getUserId();
+        userService.activateUserById(userId);
+
+    }
 }

@@ -119,7 +119,6 @@ public class CartServiceImpl implements CartService {
     @Override
     public void updateProductPriceFromAllCarts(Integer productId) {
         List<Integer> cartIds = cartItemRepository.findCartIdsByProductId(productId);
-
         for (Integer cartId : cartIds) {
             refreshCartState(cartId);
         }
