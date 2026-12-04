@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface CartItemRepository {
     List<CartItemEntity> findAllByCartId(Integer cartId);
+    List<CartItemEntity> findAllByProductId(Integer productId);
     Optional<CartItemEntity> findById(Integer itemId);
     List<Integer> findCartIdsByProductId(Integer productId);
 
