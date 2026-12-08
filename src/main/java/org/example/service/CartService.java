@@ -6,7 +6,7 @@ public interface CartService {
 
     CartDto getCartById(Integer cartId);
     CartDto addCart(CartDto cart);
-    CartDto clearCart();
+    void clearCart();
     void refreshCartState(Integer cartId);
     CartDto provideMyCart();
     void removeProductFromAllCarts(Integer productId);

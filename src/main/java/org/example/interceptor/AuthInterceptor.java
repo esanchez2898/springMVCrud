@@ -3,12 +3,14 @@ package org.example.interceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.dto.UserDto;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.exception.exceptions.SuspendedUserException;
 import org.example.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 @Component
@@ -25,9 +27,8 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
-        System.out.println("insideeeeeeeeeeeeeee");
         UserDto authUser = new UserDto();
-        authUser.setEnabled((byte) 1);
+        authUser.setEnabled((short) 1);
 
         try {
             Optional<UserDto> authUserOptional = Optional.ofNullable(userService.getCurrentUser());
@@ -35,16 +36,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             if (authUserOptional.isPresent()) {
                 authUser = authUserOptional.get();
             }
-        } catch (Exception e) {
+        } catch (InstanceNotFoundException e) {
+            return true;
         }
-        System.out.println("enable = " + authUser.getEnabled());
-        if (authUser.getEnabled() == (byte) 0) {
+
+        if (authUser.getEnabled() == (short) 0) {
             throw new SuspendedUserException("User deactivated");
         }
 
         return true;
     }
-
-
 
 }

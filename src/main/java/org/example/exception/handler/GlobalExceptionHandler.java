@@ -81,10 +81,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.PRECONDITION_FAILED.value(),
+                        HttpStatus.PRECONDITION_FAILED.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.PRECONDITION_FAILED);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
@@ -92,10 +92,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.PRECONDITION_FAILED.value(),
+                        HttpStatus.PRECONDITION_FAILED.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.PRECONDITION_FAILED);
     }
 
     @ExceptionHandler(CustomerNotFoundException.class)
@@ -103,10 +103,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.PRECONDITION_FAILED.value(),
+                        HttpStatus.PRECONDITION_FAILED.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.PRECONDITION_FAILED);
     }
 
     @ExceptionHandler(InstanceNotFoundException.class)
@@ -114,10 +114,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.PRECONDITION_FAILED.value(),
+                        HttpStatus.PRECONDITION_FAILED.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.PRECONDITION_FAILED);
     }
 
     @ExceptionHandler(CredentialNotFoundException.class)
@@ -125,10 +125,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.PRECONDITION_FAILED.value(),
+                        HttpStatus.PRECONDITION_FAILED.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.PRECONDITION_FAILED);
     }
 
     @ExceptionHandler(SuspendedUserException.class)
@@ -136,10 +136,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(
                 new ErrorResponse(
                         LocalDateTime.now(),
-                        HttpStatus.CONFLICT.value(),
-                        HttpStatus.CONFLICT.getReasonPhrase(),
+                        HttpStatus.UNAVAILABLE_FOR_LEGAL_REASONS.value(),
+                        HttpStatus.UNAVAILABLE_FOR_LEGAL_REASONS.getReasonPhrase(),
                         exc.getMessage()),
-                HttpStatus.CONFLICT);
+                HttpStatus.UNAVAILABLE_FOR_LEGAL_REASONS);
     }
 
 

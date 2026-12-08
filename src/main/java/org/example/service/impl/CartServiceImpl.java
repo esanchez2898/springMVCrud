@@ -61,16 +61,13 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public CartDto clearCart() {
+    public void clearCart() {
         CustomerDto customerDto = customerServiceProvider.get().getCurrentCustomer();
 
         Integer cartId = customerDto.getCartId();
 
         cartItemRepository.deleteAllByCartId(cartId);
         refreshCartState(cartId);
-
-        return getCartById(cartId);
-
     }
 
     @Override

@@ -135,6 +135,8 @@ public class TempConverterImpl implements TempConverter {
 
         returnValue.setRolesIds(rolesIds);
 
+        returnValue.setEnabled(userEntity.getEnabled());
+
         return returnValue;
     }
 
@@ -321,6 +323,8 @@ public class TempConverterImpl implements TempConverter {
         }
 
         returnValue.setRoles(roleEntities);
+
+        returnValue.setEnabled((byte) userDto.getEnabled());
 
         return returnValue;
     }
