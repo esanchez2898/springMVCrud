@@ -115,7 +115,7 @@ public class UserServiceImpl implements UserService {
         if (userEntityOptional.isPresent()) {
             throw new DuplicateFoundException("User with email " + userDto.getEmail() + " already exist");
         }
-        userDto.setEnabled((byte) 1);
+        userDto.setEnabled((short) 1);
 
         userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
 
@@ -168,14 +168,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deactivateUserById(Integer userId) {
         UserDto userDto = getUserById(userId);
-        userDto.setEnabled((byte) 0);
+        userDto.setEnabled((short) 0);
         userRepository.save(converte.dtoToEntity(userDto));
     }
 
     @Override
     public void activateUserById(Integer userId) {
         UserDto userDto = getUserById(userId);
-        userDto.setEnabled((byte) 1);
+        userDto.setEnabled((short) 1);
         userRepository.save(converte.dtoToEntity(userDto));
     }
 

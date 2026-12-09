@@ -32,7 +32,7 @@ public class UserDto implements Serializable {
     private String password;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    private byte enabled;
+    private short enabled;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private List<Integer> rolesIds;
@@ -94,14 +94,6 @@ public class UserDto implements Serializable {
         this.password = password;
     }
 
-    public byte getEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(byte enabled) {
-        this.enabled = enabled;
-    }
-
     public List<Integer> getRolesIds() {
         return rolesIds;
     }
@@ -116,5 +108,13 @@ public class UserDto implements Serializable {
 
     public void setAuthToken(String authToken) {
         this.authToken = authToken;
+    }
+
+    public short getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(short enabled) {
+        this.enabled = enabled;
     }
 }

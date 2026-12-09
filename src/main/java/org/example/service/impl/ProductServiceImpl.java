@@ -2,11 +2,13 @@ package org.example.service.impl;
 
 import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
+import org.example.dto.CartItemDto;
 import org.example.dto.ProductDto;
 import org.example.entity.ProductEntity;
 import org.example.exception.exceptions.DuplicateFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
 import org.example.repository.ProductRepository;
+import org.example.service.CartItemService;
 import org.example.service.CartService;
 import org.example.service.CategoryService;
 import org.example.service.ProductService;
@@ -25,13 +27,15 @@ public class ProductServiceImpl implements ProductService {
     private final TempConverter tempConverter;
     private final CategoryService categoryService;
     private final CartService cartService;
+    private final CartItemService cartItemService;
 
     @Autowired
-    public ProductServiceImpl(ProductRepository productRepository, TempConverter tempConverter, CategoryService categoryService, CartService cartService) {
+    public ProductServiceImpl(ProductRepository productRepository, TempConverter tempConverter, CategoryService categoryService, CartService cartService, CartItemService cartItemService) {
         this.productRepository = productRepository;
         this.tempConverter = tempConverter;
         this.categoryService = categoryService;
         this.cartService = cartService;
+        this.cartItemService = cartItemService;
     }
 
 
@@ -117,6 +121,9 @@ public class ProductServiceImpl implements ProductService {
         ProductEntity productEntity = tempConverter.dtoToEntity(productDto);
 
         ProductEntity productEntitySaved = productRepository.save(productEntity);
+
+        cartItemService.updateItem(productId);
+        cartService.updateProductPriceFromAllCarts(productId);
 
         return tempConverter.entityToDto(productEntitySaved);
     }

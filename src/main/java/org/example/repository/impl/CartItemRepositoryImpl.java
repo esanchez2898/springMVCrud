@@ -35,6 +35,22 @@ public class CartItemRepositoryImpl implements CartItemRepository {
     }
 
     @Override
+    public List<CartItemEntity> findAllByProductId(Integer productId) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<CartItemEntity> criteriaQuery = criteriaBuilder.createQuery(CartItemEntity.class);
+        Root<CartItemEntity> root = criteriaQuery.from(CartItemEntity.class);
+
+        root.fetch("product", JoinType.LEFT);
+        root.fetch("cart", JoinType.LEFT);
+
+        Predicate predicate = criteriaBuilder.equal(root.get("product").get("id"), productId);
+
+        criteriaQuery.where(predicate).distinct(true);
+
+        return entityManager.createQuery(criteriaQuery).getResultList();
+    }
+
+    @Override
     public Optional<CartItemEntity> findById(Integer itemId) {
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaQuery<CartItemEntity> criteriaQuery = criteriaBuilder.createQuery(CartItemEntity.class);

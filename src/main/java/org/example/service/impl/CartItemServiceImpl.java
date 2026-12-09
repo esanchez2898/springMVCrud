@@ -1,5 +1,6 @@
 package org.example.service.impl;
 
+import jakarta.inject.Provider;
 import org.example.converter.TempConverter;
 import org.example.dto.CartItemDto;
 import org.example.dto.CustomerDto;
@@ -9,6 +10,7 @@ import org.example.repository.CartItemRepository;
 import org.example.service.CartItemService;
 import org.example.service.CartService;
 import org.example.service.CustomerService;
+import org.example.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,17 +28,21 @@ public class CartItemServiceImpl implements CartItemService {
     private final CustomerService customerService;
     private final CartService cartService;
     private final TempConverter converter;
+    private final Provider<ProductService> productServiceProvider;
 
     @Autowired
-    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, CartService cartService, TempConverter converter) {
+    public CartItemServiceImpl(CartItemRepository cartItemRepository, CustomerService customerService, CartService cartService, TempConverter converter, Provider<ProductService> productServiceProvider) {
         this.cartItemRepository = cartItemRepository;
         this.customerService = customerService;
         this.cartService = cartService;
         this.converter = converter;
+        this.productServiceProvider = productServiceProvider;
     }
 
     @Override
     public CartItemDto addItem(Integer productId) {
+
+        productServiceProvider.get().getProductById(productId);
 
         int n = 1;
         CustomerDto customer = customerService.getCurrentCustomer();
@@ -64,6 +70,18 @@ public class CartItemServiceImpl implements CartItemService {
     }
 
     @Override
+    public void updateItem(Integer productId) {
+
+        List<CartItemDto> cartItems = getAllByProductId(productId);
+
+        cartItems.forEach(item -> {
+            cartItemRepository.save(converter.dtoToEntity(item));
+        });
+
+
+    }
+
+    @Override
     public void removeItem(Integer itemId) {
         CartItemEntity cartItem = cartItemRepository.findById(itemId).orElseThrow(
                 () -> new InstanceNotFoundException("Item with id " + itemId + " was not found")
@@ -75,7 +93,14 @@ public class CartItemServiceImpl implements CartItemService {
 
     @Override
     public List<CartItemDto> getAllByProductId(Integer productId) {
-        return List.of();
+
+        List<CartItemEntity> cartItems = cartItemRepository.findAllByProductId(productId);
+        List<CartItemDto> returnValue = new ArrayList<>();
+
+        for (CartItemEntity item : cartItems) {
+            returnValue.add(converter.entityToDto(item));
+        }
+        return returnValue;
     }
 
     @Override
