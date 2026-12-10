@@ -1,0 +1,54 @@
+info:
+  name: Register customer
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": {
+          "firstname": "Test",
+          "lastname": "Customer",
+          "email": "{{userEmail}}",
+          "password": "{{userPassword}}"
+        },
+        "customer": {
+          "customerPhone": "{{userPhone}}"
+        },
+        "address": {
+          "country": "Mexico",
+          "state": "Jalisco",
+          "city": "Guadalajara",
+          "street": "Av. Vallarta 1000",
+          "postalCode": "44100",
+          "deliveryInstructions": "Ring the bell"
+        }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now().toString();
+        bru.setVar("userEmail", `test${stamp}@mail.com`);
+        bru.setVar("userPhone", stamp.slice(-10));
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("customerId", res.body.id);
+          bru.setVar("userId", res.body.userId);
+          bru.setVar("addressId", res.body.addressId);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Creates a new throwaway customer on every run.

@@ -1,0 +1,32 @@
+info:
+  name: Update product
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/products/{{productId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productName}}",
+        "categoryId": {{categoryId}},
+        "price": 300.0,
+        "stock": 20,
+        "discount": 5.0,
+        "description": "Creamy cheesecake with berries",
+        "imageURL": "https://example.com/cheesecake.jpg"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Changing the price also recalculates the carts that contain this product.
