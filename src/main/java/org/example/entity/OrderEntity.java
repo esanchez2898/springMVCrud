@@ -1,22 +1,38 @@
 package org.example.entity;
 
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
+import jakarta.persistence.*;
+import org.example.entity.embedded.OrderAddressValue;
+import org.example.entity.embedded.OrderProductValue;
 import org.example.entity.embedded.PurchaserDetailsValue;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.List;
 
 @Entity
+@Table(name = "orders")
 public class OrderEntity implements Serializable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false, name = "order_price")
     private Double orderPrice;
+
+    @Column(nullable = false, name = "created_time")
     private Timestamp createdTime;
 
     @Embedded
     private PurchaserDetailsValue purchaserDetails;
+
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "order", orphanRemoval = true)
+    private List<OrderItemEntity> orderItems;
+
+    @Embedded
+    private OrderAddressValue orderAddress;
+
+
 
 
 
