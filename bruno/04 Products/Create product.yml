@@ -1,0 +1,40 @@
+info:
+  name: Create product
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/products"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{productName}}",
+        "categoryId": {{categoryId}},
+        "price": 250.0,
+        "stock": 20,
+        "discount": 10.0,
+        "description": "Creamy cheesecake with berries",
+        "imageURL": "https://example.com/cheesecake.jpg"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("productName", `Cheesecake ${Date.now()}`);
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("productId", res.body.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

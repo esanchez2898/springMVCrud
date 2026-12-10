@@ -1,0 +1,26 @@
+info:
+  name: Update customer
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/customer/{{customerId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "customerPhone": "{{userPhone}}"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: "Expected to fail: addressId, userId and cartId are read only, so they arrive as null."

@@ -1,0 +1,29 @@
+info:
+  name: Update address
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/address/{{addressId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "country": "Mexico",
+        "state": "Jalisco",
+        "city": "Zapopan",
+        "street": "Av. Patria 500",
+        "postalCode": "45030",
+        "deliveryInstructions": "Leave at the front desk"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

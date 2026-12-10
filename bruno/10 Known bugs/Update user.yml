@@ -1,0 +1,29 @@
+info:
+  name: Update user
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/user/{{userId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "Updated",
+        "lastname": "Customer",
+        "email": "{{userEmail}}",
+        "password": "{{userPassword}}"
+      }
+  auth:
+    type: bearer
+    token: "{{userToken}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: "WARNING: use only with a throwaway user. It stores the password as sent and sets enabled to 0."
