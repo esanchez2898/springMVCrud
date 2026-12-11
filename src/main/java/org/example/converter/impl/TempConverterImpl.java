@@ -3,13 +3,16 @@ package org.example.converter.impl;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.*;
+import org.example.entity.embedded.PurchaserDetailsValue;
 import org.example.exception.exceptions.CategoryNotFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
 import org.example.repository.*;
+import org.example.utils.TimeConversionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,9 +29,10 @@ public class TempConverterImpl implements TempConverter {
     private final RoleRepository roleRepository;
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
+    private final TimeConversionUtils timeConversionUtils;
 
     @Autowired
-    public TempConverterImpl(ModelMapper modelMapper, CategoryRepository categoryRepository, ProductRepository productRepository, AddressRepository addressRepository, CustomerRepository customerRepository, AddressRepository addressRepository1, UserRepository userRepository, RoleRepository roleRepository, CartRepository cartRepository, CartItemRepository cartItemRepository) {
+    public TempConverterImpl(ModelMapper modelMapper, CategoryRepository categoryRepository, ProductRepository productRepository, AddressRepository addressRepository, CustomerRepository customerRepository, AddressRepository addressRepository1, UserRepository userRepository, RoleRepository roleRepository, CartRepository cartRepository, CartItemRepository cartItemRepository, TimeConversionUtils timeConversionUtils) {
         this.modelMapper = modelMapper;
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
@@ -38,6 +42,7 @@ public class TempConverterImpl implements TempConverter {
         this.roleRepository = roleRepository;
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
+        this.timeConversionUtils = timeConversionUtils;
     }
 
     @Override
@@ -217,6 +222,31 @@ public class TempConverterImpl implements TempConverter {
         returnValue.setUsersIds(usersIds);
 
         return returnValue;
+    }
+
+    @Override
+    public OrderDto entityToDto(OrderEntity orderEntity) {
+
+        OrderDto returnValue = modelMapper.map(orderEntity, OrderDto.class);
+
+        Optional<Timestamp> createdTimeOptional = Optional.ofNullable(orderEntity.getCreatedTime());
+
+        if (createdTimeOptional.isPresent()) {
+            Timestamp createdTime = createdTimeOptional.get();
+            String createdTimeStr = timeConversionUtils.timestamToString(createdTime);
+            returnValue.setCreatedTimeStr(createdTimeStr);
+        }
+
+        Optional<PurchaserDetailsValue> detailsValueOptional = Optional.ofNullable(orderEntity.getPurchaserDetails());
+
+        if (detailsValueOptional.isPresent()) {
+            PurchaserDetailsValue detailsValue = detailsValueOptional.get();
+            returnValue.setPurchaserDetails(valueToDto(detailsValue));
+        }
+
+
+
+        return null;
     }
 
 
@@ -399,6 +429,21 @@ public class TempConverterImpl implements TempConverter {
         returnValue.setUsers(users);
 
         return returnValue;
+    }
+
+    @Override
+    public OrderEntity dtoToEntity(OrderDto orderDto) {
+        return null;
+    }
+
+    @Override
+    public PurchaserDetailsValue dtoToValue(PurchaserDetailsDto detailsDto) {
+        return null;
+    }
+
+    @Override
+    public PurchaserDetailsDto valueToDto(PurchaserDetailsValue detailsValue) {
+        return null;
     }
 
 }

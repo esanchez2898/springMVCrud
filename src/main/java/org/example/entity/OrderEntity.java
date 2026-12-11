@@ -32,11 +32,51 @@ public class OrderEntity implements Serializable {
     @Embedded
     private OrderAddressValue orderAddress;
 
+    public Integer getId() {
+        return id;
+    }
 
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
+    public Double getOrderPrice() {
+        return orderPrice;
+    }
 
+    public void setOrderPrice(Double orderPrice) {
+        this.orderPrice = orderPrice;
+    }
 
+    public Timestamp getCreatedTime() {
+        return createdTime;
+    }
 
+    public void setCreatedTime(Timestamp createdTime) {
+        this.createdTime = createdTime;
+    }
 
+    public PurchaserDetailsValue getPurchaserDetails() {
+        return purchaserDetails;
+    }
 
+    public void setPurchaserDetails(PurchaserDetailsValue purchaserDetails) {
+        this.purchaserDetails = purchaserDetails;
+    }
+
+    public List<OrderItemEntity> getOrderItems() {
+        return orderItems;
+    }
+
+    public void setOrderItems(List<OrderItemEntity> orderItems) {
+        this.orderItems = orderItems;
+    }
+
+    public OrderAddressValue getOrderAddress() {
+        return orderAddress;
+    }
+
+    public void setOrderAddress(OrderAddressValue orderAddress) {
+        this.orderAddress = orderAddress;
+    }
 }
