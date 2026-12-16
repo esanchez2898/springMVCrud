@@ -41,25 +41,21 @@ public class SecurityConfiguration {
      * @throws Exception if security configuration fails.
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         return http
+
                 // Disable CSRF for stateless JWT authentication.
                 .csrf(csrf -> csrf.disable())
 
                 // Do not create or use HTTP sessions.
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
                 // Handle unauthenticated access to protected resources.
                 .exceptionHandling(exception ->
-                        exception.authenticationEntryPoint(
-                                jwtAuthenticationEntryPoint
-                        )
+                        exception.authenticationEntryPoint(jwtAuthenticationEntryPoint)
                 )
 
                 // Configure endpoint authorization rules.
@@ -104,13 +100,10 @@ public class SecurityConfiguration {
      * @return Configured AuthenticationManager.
      */
     @Bean
-    public AuthenticationManager authenticationManager(
-            UserDetailsService userDetailsService,
-            BCryptPasswordEncoder passwordEncoder) {
+    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService, BCryptPasswordEncoder passwordEncoder) {
 
         // Configure authentication using the application's user service.
-        DaoAuthenticationProvider authProvider =
-                new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
 
         // Configure password verification.
         authProvider.setPasswordEncoder(passwordEncoder);

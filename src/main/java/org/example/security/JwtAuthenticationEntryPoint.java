@@ -18,8 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * instead of redirecting to a login page.
  */
 @Component
-public class JwtAuthenticationEntryPoint
-        implements AuthenticationEntryPoint, Serializable {
+public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -35,16 +34,8 @@ public class JwtAuthenticationEntryPoint
      * @throws ServletException if a servlet configuration error occurs.
      */
     @Override
-    public void commence(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            AuthenticationException authException
-    ) throws IOException, ServletException {
-
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
         // Send an HTTP 401 Unauthorized response to the client.
-        response.sendError(
-                HttpServletResponse.SC_UNAUTHORIZED,
-                "Unauthorized"
-        );
+        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized" );
     }
 }
