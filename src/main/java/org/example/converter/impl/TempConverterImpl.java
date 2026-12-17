@@ -3,6 +3,8 @@ package org.example.converter.impl;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.*;
+import org.example.entity.embedded.OrderAddressValue;
+import org.example.entity.embedded.OrderProductValue;
 import org.example.entity.embedded.PurchaserDetailsValue;
 import org.example.exception.exceptions.CategoryNotFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
@@ -248,8 +250,29 @@ public class TempConverterImpl implements TempConverter {
             returnValue.setPurchaserDetails(valueToDto(detailsValue));
         }
 
+        Optional<List<OrderItemEntity>> itemEntitiesOptional = Optional.ofNullable(orderEntity.getOrderItems());
+        List<Integer> itemIds = new ArrayList<>();
+
+        if (itemEntitiesOptional.isPresent()) {
+            List<OrderItemEntity> itemEntities = itemEntitiesOptional.get();
+
+            for (OrderItemEntity item : itemEntities) {
+                itemIds.add(item.getId());
+            }
+        }
+        returnValue.setOrderItemIds(itemIds);
 
 
+        Optional<OrderAddressValue> orderAddressValueOptional = Optional.ofNullable(orderEntity.getOrderAddress());
+        if (orderAddressValueOptional.isPresent()) {
+            returnValue.setOrderAddress(valueToDto(orderAddressValueOptional.get()));
+        }
+
+        return returnValue;
+    }
+
+    @Override
+    public OrderItemDto entityToDto(OrderItemEntity orderItemEntity) {
         return null;
     }
 
@@ -458,18 +481,49 @@ public class TempConverterImpl implements TempConverter {
         if (orderIdOptional.isPresent()) {
             orderItems = orderItemRepository.findAllByOrderId(orderIdOptional.get());
         }
-
         returnValue.setOrderItems(orderItems);
+
+
+        Optional<OrderAddressDto> addressDtoOptional = Optional.ofNullable(orderDto.getOrderAddress());
+        if (addressDtoOptional.isPresent()) {
+            returnValue.setOrderAddress(dtoToValue(addressDtoOptional.get()));
+        }
+
         return returnValue;
     }
 
     @Override
+    public OrderItemEntity dtoToEntity(OrderItemDto orderItemDto) {
+        return null;
+    }
+
+    @Override
     public PurchaserDetailsValue dtoToValue(PurchaserDetailsDto detailsDto) {
+        return modelMapper.map(detailsDto, PurchaserDetailsValue.class);
+    }
+
+    @Override
+    public OrderAddressValue dtoToValue(OrderAddressDto orderAddressDto) {
+        return modelMapper.map(orderAddressDto, OrderAddressValue.class);
+    }
+
+    @Override
+    public OrderProductValue dtoToValue(OrderProductDto orderProductDto) {
         return null;
     }
 
     @Override
     public PurchaserDetailsDto valueToDto(PurchaserDetailsValue detailsValue) {
+        return modelMapper.map(detailsValue, PurchaserDetailsDto.class);
+    }
+
+    @Override
+    public OrderAddressDto valueToDto(OrderAddressValue orderAddressValue) {
+        return modelMapper.map(orderAddressValue, OrderAddressDto.class);
+    }
+
+    @Override
+    public OrderProductDto valueToDto(OrderProductValue orderProductValue) {
         return null;
     }
 
