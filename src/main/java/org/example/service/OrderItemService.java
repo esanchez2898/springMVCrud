@@ -9,8 +9,8 @@ import java.util.Optional;
 public interface OrderItemService {
 
     List<OrderItemDto> findAll();
-    OrderItemEntity findById(Integer orderItemId);
-    List<OrderItemEntity> findAllByOrderId(Integer orderId);
-    OrderItemEntity save(OrderItemEntity orderItemEntity);
+    OrderItemDto findById(Integer orderItemId);
+    List<OrderItemDto> findAllByOrderId(Integer orderId);
+    OrderItemDto save(OrderItemDto orderItemDto);
     void deleteById(Integer orderItemId);
 }

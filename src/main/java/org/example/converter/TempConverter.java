@@ -33,7 +33,6 @@ public interface TempConverter {
 
     OrderItemEntity dtoToEntity(OrderItemDto orderItemDto);
 
-
     PurchaserDetailsValue dtoToValue(PurchaserDetailsDto detailsDto);
     OrderAddressValue dtoToValue(OrderAddressDto orderAddressDto);
     OrderProductValue dtoToValue(OrderProductDto orderProductDto);
@@ -43,5 +42,6 @@ public interface TempConverter {
     OrderProductDto valueToDto(OrderProductValue orderProductValue);
 
 
+    OrderAddressDto addresDtoToOrderAddressDto(AddressDto addressDto);
 
 }

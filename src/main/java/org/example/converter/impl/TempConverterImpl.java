@@ -509,7 +509,7 @@ public class TempConverterImpl implements TempConverter {
 
     @Override
     public OrderProductValue dtoToValue(OrderProductDto orderProductDto) {
-        return null;
+        return modelMapper.map(orderProductDto, OrderProductValue.class);
     }
 
     @Override
@@ -524,7 +524,12 @@ public class TempConverterImpl implements TempConverter {
 
     @Override
     public OrderProductDto valueToDto(OrderProductValue orderProductValue) {
-        return null;
+        return modelMapper.map(orderProductValue, OrderProductDto.class);
+    }
+
+    @Override
+    public OrderAddressDto addresDtoToOrderAddressDto(AddressDto addressDto) {
+        return modelMapper.map(addressDto, OrderAddressDto.class);
     }
 
 }
