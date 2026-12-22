@@ -3,7 +3,9 @@ package org.example.service.impl;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.OrderEntity;
+import org.example.entity.OrderItemEntity;
 import org.example.exception.exceptions.InstanceNotFoundException;
+import org.example.repository.OrderItemRepository;
 import org.example.repository.OrderRepository;
 import org.example.service.*;
 import org.example.utils.TimeConversionUtils;
@@ -16,20 +18,26 @@ import java.util.Optional;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final TempConverter tempConverter;
     private final TimeConversionUtils timeConversionUtils;
     private final CustomerService customerService;
     private final CartService cartService;
+    private final CartItemService cartItemService;
+    private final ProductService productService;
     private final AddressService addressService;
     private final UserService userService;
 
     @Autowired
-    public OrderServiceImpl(OrderRepository orderRepository, TempConverter tempConverter, TimeConversionUtils timeConversionUtils, CustomerService customerService, CartService cartService, AddressService addressService, UserService userService) {
+    public OrderServiceImpl(OrderRepository orderRepository, OrderItemRepository orderItemRepository, TempConverter tempConverter, TimeConversionUtils timeConversionUtils, CustomerService customerService, CartService cartService, CartItemService cartItemService, ProductService productService, AddressService addressService, UserService userService) {
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.tempConverter = tempConverter;
         this.timeConversionUtils = timeConversionUtils;
         this.customerService = customerService;
         this.cartService = cartService;
+        this.cartItemService = cartItemService;
+        this.productService = productService;
         this.addressService = addressService;
         this.userService = userService;
     }
@@ -59,7 +67,6 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderDto addOrder() {
 
-
         CustomerDto currentCustomer = customerService.getCurrentCustomer();
         AddressDto currentAddress = addressService.getAddressById(currentCustomer.getAddressId());
         UserDto currentUser = userService.getUserById(currentCustomer.getUserId());
@@ -67,6 +74,9 @@ public class OrderServiceImpl implements OrderService {
         PurchaserDetailsDto purchaserDetailsDto = new PurchaserDetailsDto(currentUser.getFirstname(), currentUser.getLastname(), currentUser.getEmail(), currentCustomer.getCustomerPhone());
 
         CartDto currentCart = cartService.getCartById(currentCustomer.getCartId());
+
+        List<CartItemDto> currentCartItems = cartItemService.getAllByCartId(currentCart.getId());
+
 
         Double price = currentCart.getPrice();
         List<Integer> cartItemsIds = currentCart.getCartItemsIds();
@@ -80,9 +90,31 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity orderEntity = tempConverter.dtoToEntity(newOrder);
         orderEntity.setCreatedTime(timeConversionUtils.getCurrentMexicoTimestamp());
 
+        OrderEntity storedValue = orderRepository.save(orderEntity);
 
-        orderRepository.save(orderEntity);
-        return null;
+        //List<OrderItemEntity> orderItems = new ArrayList<>(); // 0
+
+        for (CartItemDto cartItemDto : currentCartItems) {
+
+            ProductDto currentProduct = productService.getProductById(cartItemDto.getProductId());
+
+            OrderItemDto orderItemDto = new OrderItemDto();
+            OrderProductDto orderProductDto = new OrderProductDto();
+
+            orderItemDto.setOrderId(storedValue.getId());
+            orderItemDto.setQuantity(cartItemDto.getQuantity());
+            orderItemDto.setItemPrice(cartItemDto.getTotalPrice());
+
+            orderProductDto.setName(currentProduct.getName());
+            orderProductDto.setPrice(currentProduct.getPrice());
+            orderProductDto.setDiscount(currentProduct.getDiscount());
+
+            orderItemDto.setOrderProduct(orderProductDto);
+
+            orderItemRepository.save(tempConverter.dtoToEntity(orderItemDto));
+        }
+
+        return tempConverter.entityToDto(storedValue);
     }
 
     @Override
