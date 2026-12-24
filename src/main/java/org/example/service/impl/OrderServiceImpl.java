@@ -114,6 +114,11 @@ public class OrderServiceImpl implements OrderService {
             orderItemRepository.save(tempConverter.dtoToEntity(orderItemDto));
         }
 
+
+
+        cartService.clearCart();
+
+
         return tempConverter.entityToDto(storedValue);
     }
 
