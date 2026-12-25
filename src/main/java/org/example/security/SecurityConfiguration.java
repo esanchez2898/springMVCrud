@@ -69,6 +69,7 @@ public class SecurityConfiguration {
                         ).anonymous()
 
                         .requestMatchers("/api/cart/**").hasAuthority("ROLE_USER")
+                        .requestMatchers("/api/order/**").hasAuthority("ROLE_USER")
 
                         // Publicly accessible endpoints.
                         .requestMatchers(

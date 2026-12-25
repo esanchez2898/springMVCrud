@@ -27,7 +27,7 @@ public class OrderRepositoryImpl implements OrderRepository {
         CriteriaQuery<OrderEntity> criteriaQuery = criteriaBuilder.createQuery(OrderEntity.class);
         Root<OrderEntity> root = criteriaQuery.from(OrderEntity.class);
 
-        root.fetch("orderItems", JoinType.INNER);
+        root.fetch("orderItems", JoinType.LEFT);
 
         criteriaQuery.select(root).distinct(true);
 
@@ -40,7 +40,7 @@ public class OrderRepositoryImpl implements OrderRepository {
         CriteriaQuery<OrderEntity> criteriaQuery = criteriaBuilder.createQuery(OrderEntity.class);
         Root<OrderEntity> root = criteriaQuery.from(OrderEntity.class);
 
-        root.fetch("orderItems", JoinType.INNER);
+        root.fetch("orderItems", JoinType.LEFT);
 
         Predicate predicate = criteriaBuilder.equal(root.get("id"), orderId);
 

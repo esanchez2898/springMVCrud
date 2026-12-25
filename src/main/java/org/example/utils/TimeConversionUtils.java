@@ -14,7 +14,7 @@ import java.time.format.DateTimeParseException;
 public class TimeConversionUtils {
 
     private final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    private final ZoneId zoneId = ZoneId.of("America/Cancun");
+    private final ZoneId zoneId = ZoneId.of("America/Mexico_City");
 
     public String timestamToString(Timestamp timestamp) {
         ZonedDateTime mexicoTime = timestamp.toLocalDateTime().atZone(zoneId);

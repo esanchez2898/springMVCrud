@@ -17,6 +17,9 @@ public class OrderEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false, name = "customer_id")
+    private Integer customerId;
+
     @Column(nullable = false, name = "order_price")
     private Double orderPrice;
 
@@ -78,5 +81,12 @@ public class OrderEntity implements Serializable {
 
     public void setOrderAddress(OrderAddressValue orderAddress) {
         this.orderAddress = orderAddress;
+    }
+    public Integer getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(Integer customerId) {
+        this.customerId = customerId;
     }
 }

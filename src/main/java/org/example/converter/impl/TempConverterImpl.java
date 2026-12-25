@@ -7,6 +7,7 @@ import org.example.entity.embedded.OrderAddressValue;
 import org.example.entity.embedded.OrderProductValue;
 import org.example.entity.embedded.PurchaserDetailsValue;
 import org.example.exception.exceptions.CategoryNotFoundException;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
 import org.example.repository.*;
 import org.example.utils.TimeConversionUtils;
@@ -273,7 +274,23 @@ public class TempConverterImpl implements TempConverter {
 
     @Override
     public OrderItemDto entityToDto(OrderItemEntity orderItemEntity) {
-        return null;
+        OrderItemDto returnValue = modelMapper.map(orderItemEntity, OrderItemDto.class);
+
+        Optional<OrderEntity> orderEntityOptional = Optional.ofNullable(orderItemEntity.getOrder());
+
+        if (orderEntityOptional.isPresent()) {
+            OrderEntity orderEntity = orderEntityOptional.get();
+            returnValue.setOrderId(orderEntity.getId());
+        }
+
+        Optional<OrderProductValue> orderProductOptional = Optional.ofNullable(orderItemEntity.getOrderProduct());
+
+        if (orderProductOptional.isPresent()) {
+            OrderProductValue orderProductValue = orderProductOptional.get();
+            returnValue.setOrderProduct(valueToDto(orderProductValue));
+        }
+
+        return returnValue;
     }
 
 
@@ -494,7 +511,24 @@ public class TempConverterImpl implements TempConverter {
 
     @Override
     public OrderItemEntity dtoToEntity(OrderItemDto orderItemDto) {
-        return null;
+        OrderItemEntity returnValue = modelMapper.map(orderItemDto, OrderItemEntity.class);
+
+        Optional<Integer> orderIdOptional = Optional.ofNullable(orderItemDto.getOrderId());
+
+        if (orderIdOptional.isPresent()) {
+            Integer orderId = orderIdOptional.get();
+
+            returnValue.setOrder(orderRepository.findById(orderId).orElseThrow(() -> new InstanceNotFoundException("Order with id: " + orderId + " was not found")));
+        }
+
+        Optional<OrderProductDto> orderProductDtoOptional = Optional.ofNullable(orderItemDto.getOrderProduct());
+
+        if(orderProductDtoOptional.isPresent()) {
+            OrderProductDto orderProductDto = orderProductDtoOptional.get();
+            returnValue.setOrderProduct(dtoToValue(orderProductDto));
+        }
+
+        return returnValue;
     }
 
     @Override

@@ -1,20 +1,24 @@
 package org.example.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.OrderEntity;
 import org.example.entity.OrderItemEntity;
+import org.example.exception.exceptions.EmptyCartException;
 import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.repository.OrderItemRepository;
 import org.example.repository.OrderRepository;
 import org.example.service.*;
 import org.example.utils.TimeConversionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
@@ -64,6 +68,7 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
+    @Transactional
     @Override
     public OrderDto addOrder() {
 
@@ -77,12 +82,16 @@ public class OrderServiceImpl implements OrderService {
 
         List<CartItemDto> currentCartItems = cartItemService.getAllByCartId(currentCart.getId());
 
+        if(currentCartItems.isEmpty()) {
+            throw new EmptyCartException("Cannot create an order from an empty cart");
+        }
+
 
         Double price = currentCart.getPrice();
-        List<Integer> cartItemsIds = currentCart.getCartItemsIds();
 
         OrderDto newOrder = new OrderDto();
 
+        newOrder.setCustomerId(currentCustomer.getId());
         newOrder.setOrderPrice(price);
         newOrder.setOrderAddress(tempConverter.addresDtoToOrderAddressDto(currentAddress));
         newOrder.setPurchaserDetails(purchaserDetailsDto);
@@ -91,8 +100,6 @@ public class OrderServiceImpl implements OrderService {
         orderEntity.setCreatedTime(timeConversionUtils.getCurrentMexicoTimestamp());
 
         OrderEntity storedValue = orderRepository.save(orderEntity);
-
-        //List<OrderItemEntity> orderItems = new ArrayList<>(); // 0
 
         for (CartItemDto cartItemDto : currentCartItems) {
 
@@ -111,13 +118,11 @@ public class OrderServiceImpl implements OrderService {
 
             orderItemDto.setOrderProduct(orderProductDto);
 
-            orderItemRepository.save(tempConverter.dtoToEntity(orderItemDto));
+            OrderItemEntity orderItemStored = orderItemRepository.save(tempConverter.dtoToEntity(orderItemDto));
+            storedValue.getOrderItems().add(orderItemStored);
         }
 
-
-
         cartService.clearCart();
-
 
         return tempConverter.entityToDto(storedValue);
     }

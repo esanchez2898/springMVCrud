@@ -6,6 +6,7 @@ import java.util.List;
 public class OrderDto implements Serializable {
 
     private Integer id;
+    private Integer customerId;
     private Double orderPrice;
     private String createdTimeStr;
     private PurchaserDetailsDto purchaserDetails;
@@ -58,5 +59,13 @@ public class OrderDto implements Serializable {
 
     public void setOrderAddress(OrderAddressDto orderAddress) {
         this.orderAddress = orderAddress;
+    }
+
+    public Integer getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(Integer customerId) {
+        this.customerId = customerId;
     }
 }
