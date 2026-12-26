@@ -3,13 +3,19 @@ package org.example.converter.impl;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.*;
+import org.example.entity.embedded.OrderAddressValue;
+import org.example.entity.embedded.OrderProductValue;
+import org.example.entity.embedded.PurchaserDetailsValue;
 import org.example.exception.exceptions.CategoryNotFoundException;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
 import org.example.repository.*;
+import org.example.utils.TimeConversionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,10 +31,13 @@ public class TempConverterImpl implements TempConverter {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final CartRepository cartRepository;
+    private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CartItemRepository cartItemRepository;
+    private final TimeConversionUtils timeConversionUtils;
 
     @Autowired
-    public TempConverterImpl(ModelMapper modelMapper, CategoryRepository categoryRepository, ProductRepository productRepository, AddressRepository addressRepository, CustomerRepository customerRepository, AddressRepository addressRepository1, UserRepository userRepository, RoleRepository roleRepository, CartRepository cartRepository, CartItemRepository cartItemRepository) {
+    public TempConverterImpl(ModelMapper modelMapper, CategoryRepository categoryRepository, ProductRepository productRepository, AddressRepository addressRepository, CustomerRepository customerRepository, AddressRepository addressRepository1, UserRepository userRepository, RoleRepository roleRepository, CartRepository cartRepository, OrderRepository orderRepository, OrderItemRepository orderItemRepository, CartItemRepository cartItemRepository, TimeConversionUtils timeConversionUtils) {
         this.modelMapper = modelMapper;
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
@@ -37,7 +46,10 @@ public class TempConverterImpl implements TempConverter {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.cartRepository = cartRepository;
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.cartItemRepository = cartItemRepository;
+        this.timeConversionUtils = timeConversionUtils;
     }
 
     @Override
@@ -215,6 +227,68 @@ public class TempConverterImpl implements TempConverter {
         }
 
         returnValue.setUsersIds(usersIds);
+
+        return returnValue;
+    }
+
+    @Override
+    public OrderDto entityToDto(OrderEntity orderEntity) {
+
+        OrderDto returnValue = modelMapper.map(orderEntity, OrderDto.class);
+
+        Optional<Timestamp> createdTimeOptional = Optional.ofNullable(orderEntity.getCreatedTime());
+
+        if (createdTimeOptional.isPresent()) {
+            Timestamp createdTime = createdTimeOptional.get();
+            String createdTimeStr = timeConversionUtils.timestamToString(createdTime);
+            returnValue.setCreatedTimeStr(createdTimeStr);
+        }
+
+        Optional<PurchaserDetailsValue> detailsValueOptional = Optional.ofNullable(orderEntity.getPurchaserDetails());
+
+        if (detailsValueOptional.isPresent()) {
+            PurchaserDetailsValue detailsValue = detailsValueOptional.get();
+            returnValue.setPurchaserDetails(valueToDto(detailsValue));
+        }
+
+        Optional<List<OrderItemEntity>> itemEntitiesOptional = Optional.ofNullable(orderEntity.getOrderItems());
+        List<Integer> itemIds = new ArrayList<>();
+
+        if (itemEntitiesOptional.isPresent()) {
+            List<OrderItemEntity> itemEntities = itemEntitiesOptional.get();
+
+            for (OrderItemEntity item : itemEntities) {
+                itemIds.add(item.getId());
+            }
+        }
+        returnValue.setOrderItemIds(itemIds);
+
+
+        Optional<OrderAddressValue> orderAddressValueOptional = Optional.ofNullable(orderEntity.getOrderAddress());
+        if (orderAddressValueOptional.isPresent()) {
+            returnValue.setOrderAddress(valueToDto(orderAddressValueOptional.get()));
+        }
+
+        return returnValue;
+    }
+
+    @Override
+    public OrderItemDto entityToDto(OrderItemEntity orderItemEntity) {
+        OrderItemDto returnValue = modelMapper.map(orderItemEntity, OrderItemDto.class);
+
+        Optional<OrderEntity> orderEntityOptional = Optional.ofNullable(orderItemEntity.getOrder());
+
+        if (orderEntityOptional.isPresent()) {
+            OrderEntity orderEntity = orderEntityOptional.get();
+            returnValue.setOrderId(orderEntity.getId());
+        }
+
+        Optional<OrderProductValue> orderProductOptional = Optional.ofNullable(orderItemEntity.getOrderProduct());
+
+        if (orderProductOptional.isPresent()) {
+            OrderProductValue orderProductValue = orderProductOptional.get();
+            returnValue.setOrderProduct(valueToDto(orderProductValue));
+        }
 
         return returnValue;
     }
@@ -399,6 +473,97 @@ public class TempConverterImpl implements TempConverter {
         returnValue.setUsers(users);
 
         return returnValue;
+    }
+
+    @Override
+    public OrderEntity dtoToEntity(OrderDto orderDto) {
+
+        OrderEntity returnValue = modelMapper.map(orderDto, OrderEntity.class);
+
+        Optional<String> createdTimeStrOptional = Optional.ofNullable(orderDto.getCreatedTimeStr());
+
+        if (createdTimeStrOptional.isPresent()) {
+            String createdTime = createdTimeStrOptional.get();
+            returnValue.setCreatedTime(timeConversionUtils.stringToTimestamp(createdTime));
+        }
+
+        Optional<PurchaserDetailsDto> detailsDtoOptional = Optional.ofNullable(orderDto.getPurchaserDetails());
+        if (detailsDtoOptional.isPresent()) {
+            returnValue.setPurchaserDetails(dtoToValue(detailsDtoOptional.get()));
+        }
+
+        Optional<Integer> orderIdOptional = Optional.ofNullable(orderDto.getId());
+        List<OrderItemEntity> orderItems = new ArrayList<>();
+
+        if (orderIdOptional.isPresent()) {
+            orderItems = orderItemRepository.findAllByOrderId(orderIdOptional.get());
+        }
+        returnValue.setOrderItems(orderItems);
+
+
+        Optional<OrderAddressDto> addressDtoOptional = Optional.ofNullable(orderDto.getOrderAddress());
+        if (addressDtoOptional.isPresent()) {
+            returnValue.setOrderAddress(dtoToValue(addressDtoOptional.get()));
+        }
+
+        return returnValue;
+    }
+
+    @Override
+    public OrderItemEntity dtoToEntity(OrderItemDto orderItemDto) {
+        OrderItemEntity returnValue = modelMapper.map(orderItemDto, OrderItemEntity.class);
+
+        Optional<Integer> orderIdOptional = Optional.ofNullable(orderItemDto.getOrderId());
+
+        if (orderIdOptional.isPresent()) {
+            Integer orderId = orderIdOptional.get();
+
+            returnValue.setOrder(orderRepository.findById(orderId).orElseThrow(() -> new InstanceNotFoundException("Order with id: " + orderId + " was not found")));
+        }
+
+        Optional<OrderProductDto> orderProductDtoOptional = Optional.ofNullable(orderItemDto.getOrderProduct());
+
+        if(orderProductDtoOptional.isPresent()) {
+            OrderProductDto orderProductDto = orderProductDtoOptional.get();
+            returnValue.setOrderProduct(dtoToValue(orderProductDto));
+        }
+
+        return returnValue;
+    }
+
+    @Override
+    public PurchaserDetailsValue dtoToValue(PurchaserDetailsDto detailsDto) {
+        return modelMapper.map(detailsDto, PurchaserDetailsValue.class);
+    }
+
+    @Override
+    public OrderAddressValue dtoToValue(OrderAddressDto orderAddressDto) {
+        return modelMapper.map(orderAddressDto, OrderAddressValue.class);
+    }
+
+    @Override
+    public OrderProductValue dtoToValue(OrderProductDto orderProductDto) {
+        return modelMapper.map(orderProductDto, OrderProductValue.class);
+    }
+
+    @Override
+    public PurchaserDetailsDto valueToDto(PurchaserDetailsValue detailsValue) {
+        return modelMapper.map(detailsValue, PurchaserDetailsDto.class);
+    }
+
+    @Override
+    public OrderAddressDto valueToDto(OrderAddressValue orderAddressValue) {
+        return modelMapper.map(orderAddressValue, OrderAddressDto.class);
+    }
+
+    @Override
+    public OrderProductDto valueToDto(OrderProductValue orderProductValue) {
+        return modelMapper.map(orderProductValue, OrderProductDto.class);
+    }
+
+    @Override
+    public OrderAddressDto addresDtoToOrderAddressDto(AddressDto addressDto) {
+        return modelMapper.map(addressDto, OrderAddressDto.class);
     }
 
 }
