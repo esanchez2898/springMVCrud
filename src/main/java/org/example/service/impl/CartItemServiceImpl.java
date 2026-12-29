@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import jakarta.inject.Provider;
+import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.CartItemDto;
 import org.example.dto.CustomerDto;
@@ -81,14 +82,29 @@ public class CartItemServiceImpl implements CartItemService {
 
     }
 
+    @Transactional
     @Override
     public void removeItem(Integer itemId) {
+        String message = "Item with id " + itemId + " was not found";
         CartItemEntity cartItem = cartItemRepository.findById(itemId).orElseThrow(
-                () -> new InstanceNotFoundException("Item with id " + itemId + " was not found")
+                () -> new InstanceNotFoundException(message)
         );
-        cartItemRepository.deleteById(cartItem.getId());
 
-        cartService.refreshCartState(cartItem.getCart().getId());
+        // Make sure the item belongs to the current customer's cart
+        Integer cartIdCurrentCustomer = customerService.getCurrentCustomer().getCartId();
+        Integer cartIdItemRequest = cartItem.getCart().getId();
+
+        if (!Objects.equals(cartIdCurrentCustomer, cartIdItemRequest)) {
+            throw new InstanceNotFoundException(message);
+        }
+
+        // Before
+        //cartItemRepository.deleteById(cartItem.getId());
+
+        // After: orphanRemoval = true deletes the row for us
+        cartItem.getCart().getCartItems().remove(cartItem);
+
+        cartService.refreshCartState(cartIdItemRequest);
     }
 
     @Override
