@@ -1,12 +1,14 @@
 package org.example.service.impl;
 
 import jakarta.transaction.Transactional;
+import jdk.swing.interop.SwingInterOpUtils;
 import org.example.converter.TempConverter;
 import org.example.dto.*;
 import org.example.entity.OrderEntity;
 import org.example.entity.OrderItemEntity;
 import org.example.exception.exceptions.EmptyCartException;
 import org.example.exception.exceptions.InstanceNotFoundException;
+import org.example.exception.exceptions.OutOfStockException;
 import org.example.repository.OrderItemRepository;
 import org.example.repository.OrderRepository;
 import org.example.service.*;
@@ -105,6 +107,10 @@ public class OrderServiceImpl implements OrderService {
 
             ProductDto currentProduct = productService.getProductById(cartItemDto.getProductId());
 
+            if (cartItemDto.getQuantity() > currentProduct.getStock()) {
+                throw new OutOfStockException("insufficient stock from " + currentProduct.getName());
+            }
+
             OrderItemDto orderItemDto = new OrderItemDto();
             OrderProductDto orderProductDto = new OrderProductDto();
 
@@ -120,8 +126,14 @@ public class OrderServiceImpl implements OrderService {
 
             OrderItemEntity orderItemStored = orderItemRepository.save(tempConverter.dtoToEntity(orderItemDto));
             storedValue.getOrderItems().add(orderItemStored);
+
+            // update the product stock
+            currentProduct.setStock((currentProduct.getStock() - cartItemDto.getQuantity()));
+            productService.updateProduct(currentProduct.getId(), currentProduct);
+
         }
 
+        orderRepository.save(storedValue);
         cartService.clearCart();
 
         return tempConverter.entityToDto(storedValue);
@@ -129,6 +141,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void deleteById(Integer orderId) {
-
+        findById(orderId);
+        orderRepository.deleteById(orderId);
     }
 }
