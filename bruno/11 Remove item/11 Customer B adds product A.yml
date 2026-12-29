@@ -1,0 +1,31 @@
+info:
+  name: 11 Customer B adds product A
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/cart/addItem/{{flowProductA}}"
+  auth:
+    type: bearer
+    token: "{{flowTokenB}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("itemB1", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

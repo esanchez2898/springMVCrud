@@ -1,0 +1,32 @@
+info:
+  name: 06 Login customer A
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/user/login"
+  body:
+    type: json
+    data: |-
+      { "username": "{{flowEmailA}}", "password": "{{userPassword}}" }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("flowTokenA", res.body.authToken);
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

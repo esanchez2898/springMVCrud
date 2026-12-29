@@ -1,0 +1,46 @@
+info:
+  name: 04 Create product B
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/products"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{flowProductNameB}}",
+        "categoryId": {{flowCategoryId}},
+        "price": 100.0,
+        "stock": 20,
+        "discount": 0.0,
+        "description": "Product used by the remove item flow",
+        "imageURL": "https://example.com/cheesecake.jpg"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("flowProductNameB", `Product B ${Date.now()}`);
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("flowProductB", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

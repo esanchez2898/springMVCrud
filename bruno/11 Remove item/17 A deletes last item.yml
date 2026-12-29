@@ -1,0 +1,26 @@
+info:
+  name: 17 A deletes last item
+  type: http
+  seq: 17
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/cart/deleteItem/{{itemA2}}"
+  auth:
+    type: bearer
+    token: "{{flowTokenA}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
