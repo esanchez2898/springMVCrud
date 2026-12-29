@@ -98,7 +98,11 @@ public class CartItemServiceImpl implements CartItemService {
             throw new InstanceNotFoundException(message);
         }
 
-        cartItemRepository.deleteById(cartItem.getId());
+        // Before
+        //cartItemRepository.deleteById(cartItem.getId());
+
+        // After: orphanRemoval = true deletes the row for us
+        cartItem.getCart().getCartItems().remove(cartItem);
 
         cartService.refreshCartState(cartIdItemRequest);
     }
