@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.*;
 import jakarta.transaction.Transactional;
 import org.example.entity.ProductEntity;
 import org.example.repository.ProductRepository;
+import org.example.utils.RecordEnvelope;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,6 +30,21 @@ public class ProductRepositoryImpl implements ProductRepository {
         criteriaQuery.select(root);//.distinct(true);
 
         return entityManager.createQuery(criteriaQuery).getResultList();
+    }
+
+    @Override
+    public RecordEnvelope<ProductEntity> findAllPages(int page, int size) {
+        int savedPage = Math.max(0, page);
+        int savedSize = Math.max(1, size);
+
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> countQuery = criteriaBuilder.createQuery(Long.class);
+        Root<ProductEntity> root = countQuery.from(ProductEntity.class);
+
+        countQuery.select(criteriaBuilder.countDistinct(root));
+        Long totalElements = entityManager.createQuery(countQuery).getSingleResult();
+
+        return null;
     }
 
 

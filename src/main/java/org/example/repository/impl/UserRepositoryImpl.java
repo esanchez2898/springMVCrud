@@ -108,13 +108,16 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void deleteById(Integer userId) {
-        Optional<UserEntity> userEntityOptional = findById(userId);
+        UserEntity userEntity = entityManager.find(UserEntity.class, userId);
 
-        if (userEntityOptional.isPresent()) {
-            UserEntity userEntity = userEntityOptional.get();
+        if(userEntity != null) {
             entityManager.remove(userEntity);
         }
-
+//        Optional<UserEntity> userEntityOptional = findById(userId);
+//        if (userEntityOptional.isPresent()) {
+//            UserEntity userEntity = userEntityOptional.get();
+//            entityManager.remove(userEntity);
+//        }
     }
 
 

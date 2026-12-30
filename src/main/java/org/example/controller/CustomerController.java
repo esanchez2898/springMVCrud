@@ -68,5 +68,12 @@ public class CustomerController {
         return new ResponseEntity<>("Customer with id " + customerId + " was successfully activated", HttpStatus.OK);
     }
 
+    @DeleteMapping(value = "/{id}")
+    @PreAuthorize(value = "hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<String> deleteCustomerById(@PathVariable("id") Integer customerId) {
+        customerService.deleteCustomerById(customerId);
+        return new ResponseEntity<>("Customer with id " + customerId + " was successfully deleted", HttpStatus.OK);
+    }
+
 
 }

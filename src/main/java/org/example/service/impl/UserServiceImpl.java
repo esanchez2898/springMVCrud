@@ -138,10 +138,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto updateUser(Integer userId, UserDto userDto) {
 
-        //userRepository.findById(userDto.getRolesIds());
+        // Make sure the userId belongs to the current user
+        Integer currentUserId = getCurrentUser().getId();
+        Integer cartIdItemRequest = getUserById(userId).getId();
+
+        if (!Objects.equals(currentUserId, cartIdItemRequest)) {
+            throw new InstanceNotFoundException("User with id " + userId + " was not found");
+        }
 
         UserDto currentUser = getUserById(userId);
-
         Optional<UserEntity> userEntityOptional = userRepository.findByEmail(userDto.getEmail());
 
         if (userEntityOptional.isPresent()) {
@@ -150,11 +155,14 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        userDto.setId(userId);
-        UserEntity userEntity = converte.dtoToEntity(userDto);
+        //change
+        UserEntity userEntity = userRepository.findById(userId).orElseThrow(() -> new InstanceNotFoundException("User was not found"));
+        userEntity.setId(userId);
+        userEntity.setFirstname(userDto.getFirstname());
+        userEntity.setLastname(userDto.getLastname());
+        userEntity.setEmail(userDto.getEmail());
 
         UserEntity userEntitySaved = userRepository.save(userEntity);
-
         return converte.entityToDto(userEntitySaved);
 
     }
