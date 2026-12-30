@@ -5,8 +5,10 @@ import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.CartItemDto;
 import org.example.dto.CustomerDto;
+import org.example.dto.ProductDto;
 import org.example.entity.CartItemEntity;
 import org.example.exception.exceptions.InstanceNotFoundException;
+import org.example.exception.exceptions.OutOfStockException;
 import org.example.repository.CartItemRepository;
 import org.example.service.CartItemService;
 import org.example.service.CartService;
@@ -43,7 +45,7 @@ public class CartItemServiceImpl implements CartItemService {
     @Override
     public CartItemDto addItem(Integer productId) {
 
-        productServiceProvider.get().getProductById(productId);
+        ProductDto productDto = productServiceProvider.get().getProductById(productId);
 
         int n = 1;
         CustomerDto customer = customerService.getCurrentCustomer();
@@ -62,6 +64,11 @@ public class CartItemServiceImpl implements CartItemService {
         cartItemDto.setCartId(cartId);
         cartItemDto.setProductId(productId);
         cartItemDto.setQuantity(n);
+
+
+        if (cartItemDto.getQuantity() > productDto.getStock()) {
+            throw new OutOfStockException("insufficient stock from " + productDto.getName());
+        }
 
         CartItemEntity cartItemSaved = cartItemRepository.save(converter.dtoToEntity(cartItemDto));
 
