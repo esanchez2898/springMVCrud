@@ -1,0 +1,36 @@
+info:
+  name: 06 A updates own address
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/address/{{addressA}}"
+  body:
+    type: json
+    data: |-
+      {
+        "country": "Mexico",
+        "state": "Jalisco",
+        "city": "Zapopan",
+        "street": "Av. Patria 500",
+        "postalCode": "45030"
+      }
+  auth:
+    type: bearer
+    token: "{{addrTokenA}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

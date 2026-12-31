@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.*;
 import jakarta.transaction.Transactional;
 import org.example.entity.CartEntity;
 import org.example.entity.CustomerEntity;
+import org.example.entity.UserEntity;
 import org.example.repository.CustomerRepository;
 import org.springframework.stereotype.Repository;
 
@@ -118,12 +119,11 @@ public class CustomerRepositoryImpl implements CustomerRepository {
 
     @Override
     public void deleteById(Integer customerId) {
-        Optional<CustomerEntity> customerEntityOptional = findById(customerId);
 
-        if (customerEntityOptional.isPresent()) {
-            CustomerEntity customerEntity = customerEntityOptional.get();
+        CustomerEntity customerEntity = entityManager.find(CustomerEntity.class, customerId);
+
+        if(customerEntity != null) {
             entityManager.remove(customerEntity);
         }
-
     }
 }

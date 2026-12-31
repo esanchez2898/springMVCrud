@@ -7,6 +7,7 @@ import org.example.entity.CustomerEntity;
 import org.example.entity.UserEntity;
 import org.example.exception.exceptions.CustomerNotFoundException;
 import org.example.exception.exceptions.DuplicateFoundException;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.repository.CartRepository;
 import org.example.repository.CustomerRepository;
 import org.example.service.AddressService;
@@ -117,22 +118,26 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerDto updateCustomer(Integer customerId, CustomerDto customerDto) {
 
-        CustomerDto currentCustomer = getCustomerById(customerId);
-
-        Optional<CustomerEntity> customerEntityOptional = customerRepository.findByPhone(customerDto.getCustomerPhone());
-
-        if (customerEntityOptional.isPresent()) {
-            if (!Objects.equals(customerEntityOptional.get().getId(), currentCustomer.getId())) {
-                throw new DuplicateFoundException("Customer with phone " + customerDto.getCustomerPhone() + " already exist");
-            }
+        // Make sure the customerId belongs to the current customer
+        if (!Objects.equals(getCurrentCustomer().getId(), customerId)) {
+            throw new InstanceNotFoundException("Customer with id " + customerId + " was not found");
         }
 
-        customerDto.setId(customerId);
+        // Is the phone already used by SOMEONE ELSE?
+        Optional<CustomerEntity> phoneOwner = customerRepository.findByPhone(customerDto.getCustomerPhone());
 
-        CustomerEntity customerEntity = converter.dtoToEntity(customerDto);
-        CustomerEntity customerEntitySaved = customerRepository.save(customerEntity);
+        if (phoneOwner.isPresent() && !Objects.equals(phoneOwner.get().getId(), customerId)) {
+            throw new DuplicateFoundException("Customer with phone " + customerDto.getCustomerPhone() + " already exist");
+        }
 
-        return converter.entityToDto(customerEntitySaved);
+        // Load the existing entity, so address, user and cart are preserved
+        CustomerEntity customerEntity = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
+
+        // Copy only the allowed field
+        customerEntity.setCustomerPhone(customerDto.getCustomerPhone());
+
+        return converter.entityToDto(customerRepository.save(customerEntity));
     }
 
     @Override
