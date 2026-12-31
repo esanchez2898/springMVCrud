@@ -1,0 +1,32 @@
+info:
+  name: 01 Login admin
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/user/login"
+  body:
+    type: json
+    data: |-
+      { "username": "{{adminEmail}}", "password": "{{adminPassword}}" }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("catAdminToken", res.body.authToken);
+        }
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
