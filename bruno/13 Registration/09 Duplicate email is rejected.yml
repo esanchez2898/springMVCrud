@@ -1,0 +1,34 @@
+info:
+  name: 09 Duplicate email is rejected
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": { "firstname": "Flow", "lastname": "Customer", "email": "{{regVEmail}}", "password": "{{userPassword}}" },
+        "customer": { "customerPhone": "{{regV2Phone}}" },
+        "address": { "country": "Mexico", "state": "Jalisco", "city": "Guadalajara", "street": "Av. Vallarta 1000", "postalCode": "44100" }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("regV2Phone", (Date.now() + 1).toString().slice(-10));
+    - type: tests
+      code: |-
+        test("status is 409", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

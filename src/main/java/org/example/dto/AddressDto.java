@@ -30,7 +30,7 @@ public class AddressDto {
     private String street;
 
     @NotEmpty
-    @Size(min = 3, max = 100)
+    @Size(min = 3, max = 10)
     private String postalCode;
 
     @Size(max = 300)

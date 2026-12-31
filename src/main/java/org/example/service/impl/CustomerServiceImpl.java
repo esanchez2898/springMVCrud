@@ -16,6 +16,7 @@ import org.example.service.CustomerService;
 import org.example.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional // all or nothing: user, address, cart and customer
     public CustomerDto addCustomer(RegistrationForm form) {
 
         UserDto user = form.getUser();
