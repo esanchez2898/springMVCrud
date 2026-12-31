@@ -1,0 +1,38 @@
+info:
+  name: 01 Database error during registration
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": { "firstname": "Flow", "lastname": "Customer", "email": "{{regREmail}}", "password": "{{userPassword}}" },
+        "customer": { "customerPhone": "{{regRPhone}}" },
+        "address": { "country": "Mexico", "state": "Jalisco", "city": "Guadalajara", "street": "Av. Vallarta\u0000", "postalCode": "44100" }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now().toString();
+        bru.setVar("regREmail", `regR${stamp}@mail.com`);
+        bru.setVar("regRPhone", stamp.slice(-10));
+    - type: tests
+      code: |-
+        test("status is 500", function () {
+          expect(res.status).to.equal(500);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: The NUL character passes validation but PostgreSQL rejects it, after the user was already inserted.

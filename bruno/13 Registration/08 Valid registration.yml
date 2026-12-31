@@ -1,0 +1,36 @@
+info:
+  name: 08 Valid registration
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": { "firstname": "Flow", "lastname": "Customer", "email": "{{regVEmail}}", "password": "{{userPassword}}" },
+        "customer": { "customerPhone": "{{regVPhone}}" },
+        "address": { "country": "Mexico", "state": "Jalisco", "city": "Guadalajara", "street": "Av. Vallarta 1000", "postalCode": "44100" }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now().toString();
+        bru.setVar("regVEmail", `regV${stamp}@mail.com`);
+        bru.setVar("regVPhone", stamp.slice(-10));
+    - type: tests
+      code: |-
+        test("status is 201", function () {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
