@@ -81,6 +81,7 @@ public class UserController {
         Optional<Authentication> authenticationOptional = userService.authentocationUser(request);
 
         if (authenticationOptional.isEmpty()) {
+
             throw new CredentialNotFoundException("Invalid username or password");
         }
 

@@ -3,6 +3,7 @@ package org.example.service.impl;
 import org.example.converter.TempConverter;
 import org.example.dto.CategoryDto;
 import org.example.entity.CategoryEntity;
+import org.example.exception.exceptions.CategoryInUseException;
 import org.example.exception.exceptions.CategoryNotFoundException;
 import org.example.exception.exceptions.DuplicateFoundException;
 import org.example.repository.CategoryRepository;
@@ -97,7 +98,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public void deleteCategoryById(Integer categoryId) {
-        getCategoryById(categoryId);
+        CategoryDto category = getCategoryById(categoryId);
+
+        // A category with products cannot be deleted
+        if (!category.getProductsIds().isEmpty()) {
+            throw new CategoryInUseException("Category " + categoryId + " still has products");
+        }
         categoryRepository.deleteById(categoryId);
     }
 }

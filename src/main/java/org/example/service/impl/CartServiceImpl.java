@@ -1,6 +1,7 @@
 package org.example.service.impl;
 
 import jakarta.inject.Provider;
+import org.springframework.transaction.annotation.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.CartDto;
 import org.example.dto.CustomerDto;
@@ -16,6 +17,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -59,16 +61,14 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public CartDto clearCart() {
+    @Transactional
+    public void clearCart() {
         CustomerDto customerDto = customerServiceProvider.get().getCurrentCustomer();
 
         Integer cartId = customerDto.getCartId();
 
         cartItemRepository.deleteAllByCartId(cartId);
         refreshCartState(cartId);
-
-        return getCartById(cartId);
-
     }
 
     @Override
@@ -103,5 +103,23 @@ public class CartServiceImpl implements CartService {
         return getCartById(cartId);
     }
 
+    @Override
+    public void removeProductFromAllCarts(Integer productId) {
+        List<Integer> cartIds = cartItemRepository.findCartIdsByProductId(productId);
+
+        cartItemRepository.deleteAllByProductId(productId);
+
+        for (Integer cartId : cartIds) {
+            refreshCartState(cartId);
+        }
+    }
+
+    @Override
+    public void updateProductPriceFromAllCarts(Integer productId) {
+        List<Integer> cartIds = cartItemRepository.findCartIdsByProductId(productId);
+        for (Integer cartId : cartIds) {
+            refreshCartState(cartId);
+        }
+    }
 
 }

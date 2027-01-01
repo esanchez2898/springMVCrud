@@ -1,0 +1,38 @@
+info:
+  name: 07 Missing address
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": { "firstname": "Flow", "lastname": "Customer", "email": "{{regAxEmail}}", "password": "{{userPassword}}" },
+        "customer": { "customerPhone": "{{regAxPhone}}" }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now().toString();
+        bru.setVar("regAxEmail", `regAx${stamp}@mail.com`);
+        bru.setVar("regAxPhone", stamp.slice(-10));
+    - type: tests
+      code: |-
+        test("status is 400", function () {
+          expect(res.status).to.equal(400);
+        });
+        test("error points to address", function () {
+          expect(res.body.map(e => e.Field)).to.include("address");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

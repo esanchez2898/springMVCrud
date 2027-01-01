@@ -1,0 +1,36 @@
+info:
+  name: 08 A cannot update address of B
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/address/{{addressB}}"
+  body:
+    type: json
+    data: |-
+      {
+        "country": "Mexico",
+        "state": "Jalisco",
+        "city": "Zapopan",
+        "street": "Av. Patria 500",
+        "postalCode": "45030"
+      }
+  auth:
+    type: bearer
+    token: "{{addrTokenA}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 412", function () {
+          expect(res.status).to.equal(412);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

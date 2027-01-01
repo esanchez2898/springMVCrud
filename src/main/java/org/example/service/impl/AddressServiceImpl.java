@@ -1,16 +1,20 @@
 package org.example.service.impl;
 
+import jakarta.inject.Provider;
 import org.example.converter.TempConverter;
 import org.example.dto.AddressDto;
 import org.example.entity.AddressEntity;
 import org.example.exception.exceptions.AddressNotFoundException;
+import org.example.exception.exceptions.InstanceNotFoundException;
 import org.example.repository.AddressRepository;
 import org.example.service.AddressService;
+import org.example.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -18,11 +22,13 @@ public class AddressServiceImpl implements AddressService {
 
 
     private final AddressRepository addressRepository;
+    private final Provider<CustomerService> customerServiceProvider;
     private final TempConverter converter;
 
     @Autowired
-    public AddressServiceImpl(AddressRepository addressRepository, TempConverter converter) {
+    public AddressServiceImpl(AddressRepository addressRepository, Provider<CustomerService> customerServiceProvider, TempConverter converter) {
         this.addressRepository = addressRepository;
+        this.customerServiceProvider = customerServiceProvider;
         this.converter = converter;
     }
 
@@ -63,6 +69,11 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public AddressDto updateAddress(Integer addressId, AddressDto addressDto) {
+
+        // Make sure the addressId belongs to the current customer
+        if (!Objects.equals(customerServiceProvider.get().getCurrentCustomer().getAddressId(), addressId)) {
+            throw new InstanceNotFoundException("Address with id " + addressId + " was not found");
+        }
 
         getAddressById(addressId);          // valida que exista
         addressDto.setId(addressId);

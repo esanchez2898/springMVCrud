@@ -2,6 +2,9 @@ package org.example.converter;
 
 import org.example.dto.*;
 import org.example.entity.*;
+import org.example.entity.embedded.OrderAddressValue;
+import org.example.entity.embedded.OrderProductValue;
+import org.example.entity.embedded.PurchaserDetailsValue;
 
 public interface TempConverter {
 
@@ -13,6 +16,9 @@ public interface TempConverter {
     CartDto entityToDto(CartEntity cartEntity);
     CartItemDto entityToDto(CartItemEntity cartItemEntity);
     RoleDto entityToDto(RoleEntity roleEntity);
+    OrderDto entityToDto(OrderEntity orderEntity);
+
+    OrderItemDto entityToDto(OrderItemEntity orderItemEntity);
 
 
     ProductEntity dtoToEntity(ProductDto productDto);
@@ -23,7 +29,19 @@ public interface TempConverter {
     CartEntity dtoToEntity(CartDto cartDto);
     CartItemEntity dtoToEntity(CartItemDto cartItemDto);
     RoleEntity dtoToEntity(RoleDto roleDto);
+    OrderEntity dtoToEntity(OrderDto orderDto);
+
+    OrderItemEntity dtoToEntity(OrderItemDto orderItemDto);
+
+    PurchaserDetailsValue dtoToValue(PurchaserDetailsDto detailsDto);
+    OrderAddressValue dtoToValue(OrderAddressDto orderAddressDto);
+    OrderProductValue dtoToValue(OrderProductDto orderProductDto);
+
+    PurchaserDetailsDto valueToDto(PurchaserDetailsValue detailsValue);
+    OrderAddressDto valueToDto(OrderAddressValue orderAddressValue);
+    OrderProductDto valueToDto(OrderProductValue orderProductValue);
 
 
+    OrderAddressDto addresDtoToOrderAddressDto(AddressDto addressDto);
 
 }

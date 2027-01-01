@@ -1,0 +1,26 @@
+info:
+  name: 04 Deactivate customer
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/customer/deactivate/{{disCustomerId}}"
+  auth:
+    type: bearer
+    token: "{{disAdminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -16,7 +16,7 @@ public class CategoryEntity implements Serializable {
     @Column(nullable = false, length = 100, unique = true, name = "name_category")
     private String nameCategory;
 
-    @OneToMany(fetch = FetchType.EAGER, orphanRemoval = true, mappedBy = "category") // private CategoryEntity category;
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "category") // private CategoryEntity category;
     private List<ProductEntity> products;
 
     public CategoryEntity() {

@@ -1,0 +1,34 @@
+info:
+  name: Create category
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/categories"
+  body:
+    type: json
+    data: |-
+      {
+        "nameCategory": "{{categoryName}}"
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("categoryName", `Category ${Date.now()}`);
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("categoryId", res.body.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -115,7 +115,7 @@ public class UserServiceImpl implements UserService {
         if (userEntityOptional.isPresent()) {
             throw new DuplicateFoundException("User with email " + userDto.getEmail() + " already exist");
         }
-        userDto.setEnabled((byte) 1);
+        userDto.setEnabled((short) 1);
 
         userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
 
@@ -138,10 +138,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto updateUser(Integer userId, UserDto userDto) {
 
-        //userRepository.findById(userDto.getRolesIds());
+        // Make sure the userId belongs to the current user
+        Integer currentUserId = getCurrentUser().getId();
+        Integer cartIdItemRequest = getUserById(userId).getId();
+
+        if (!Objects.equals(currentUserId, cartIdItemRequest)) {
+            throw new InstanceNotFoundException("User with id " + userId + " was not found");
+        }
 
         UserDto currentUser = getUserById(userId);
-
         Optional<UserEntity> userEntityOptional = userRepository.findByEmail(userDto.getEmail());
 
         if (userEntityOptional.isPresent()) {
@@ -150,11 +155,14 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        userDto.setId(userId);
-        UserEntity userEntity = converte.dtoToEntity(userDto);
+        //change
+        UserEntity userEntity = userRepository.findById(userId).orElseThrow(() -> new InstanceNotFoundException("User was not found"));
+        userEntity.setId(userId);
+        userEntity.setFirstname(userDto.getFirstname());
+        userEntity.setLastname(userDto.getLastname());
+        userEntity.setEmail(userDto.getEmail());
 
         UserEntity userEntitySaved = userRepository.save(userEntity);
-
         return converte.entityToDto(userEntitySaved);
 
     }
@@ -168,14 +176,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deactivateUserById(Integer userId) {
         UserDto userDto = getUserById(userId);
-        userDto.setEnabled((byte) 0);
+        userDto.setEnabled((short) 0);
         userRepository.save(converte.dtoToEntity(userDto));
     }
 
     @Override
     public void activateUserById(Integer userId) {
         UserDto userDto = getUserById(userId);
-        userDto.setEnabled((byte) 1);
+        userDto.setEnabled((short) 1);
         userRepository.save(converte.dtoToEntity(userDto));
     }
 

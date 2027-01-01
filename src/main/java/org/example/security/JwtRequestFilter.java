@@ -6,6 +6,7 @@ import java.util.Optional;
 import jakarta.inject.Provider;
 import org.example.converter.TempConverter;
 import org.example.dto.UserDto;
+import org.example.exception.exceptions.UserNotFoundException;
 import org.example.service.UserService;
 import org.example.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,8 +88,16 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         if (email != null
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            setAuthentication(email, token, request);
+            try {
+                setAuthentication(email, token, request);
+            } catch (UserNotFoundException e) {
+                // Valid signature, but the user no longer exists with that email:
+                // continue unauthenticated, so protected endpoints answer 401
+                logger.warn("Token refers to an unknown user");
+            }
+
         }
+
 
         // 5. Continue processing the request.
         filterChain.doFilter(request, response);

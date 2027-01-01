@@ -15,4 +15,6 @@ public interface CustomerService {
     CustomerDto addCustomer(RegistrationForm form);
     CustomerDto updateCustomer(Integer customerId, CustomerDto customerDto);
     void deleteCustomerById(Integer customerId);
+    void deactivateCustomerById(Integer customerId);
+    void activateCustomerById(Integer customerId);
 }

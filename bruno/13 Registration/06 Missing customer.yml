@@ -1,0 +1,38 @@
+info:
+  name: 06 Missing customer
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/customer/register"
+  body:
+    type: json
+    data: |-
+      {
+        "user": { "firstname": "Flow", "lastname": "Customer", "email": "{{regCxEmail}}", "password": "{{userPassword}}" },
+        "address": { "country": "Mexico", "state": "Jalisco", "city": "Guadalajara", "street": "Av. Vallarta 1000", "postalCode": "44100" }
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const stamp = Date.now().toString();
+        bru.setVar("regCxEmail", `regCx${stamp}@mail.com`);
+        bru.setVar("regCxPhone", stamp.slice(-10));
+    - type: tests
+      code: |-
+        test("status is 400", function () {
+          expect(res.status).to.equal(400);
+        });
+        test("error points to customer", function () {
+          expect(res.body.map(e => e.Field)).to.include("customer");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

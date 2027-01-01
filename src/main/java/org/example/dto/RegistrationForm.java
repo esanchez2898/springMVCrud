@@ -1,15 +1,19 @@
 package org.example.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 public class RegistrationForm {
 
+    @NotNull
     @Valid
     private UserDto user;
 
+    @NotNull
     @Valid
     private CustomerDto customer;
 
+    @NotNull
     @Valid
     private AddressDto address;
 

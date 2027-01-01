@@ -1,11 +1,15 @@
 package org.example.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.example.converter.TempConverter;
+import org.example.dto.CartItemDto;
 import org.example.dto.ProductDto;
 import org.example.entity.ProductEntity;
 import org.example.exception.exceptions.DuplicateFoundException;
 import org.example.exception.exceptions.ProductNotFoundException;
 import org.example.repository.ProductRepository;
+import org.example.service.CartItemService;
+import org.example.service.CartService;
 import org.example.service.CategoryService;
 import org.example.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,12 +26,16 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final TempConverter tempConverter;
     private final CategoryService categoryService;
+    private final CartService cartService;
+    private final CartItemService cartItemService;
 
     @Autowired
-    public ProductServiceImpl(ProductRepository productRepository, TempConverter tempConverter, CategoryService categoryService) {
+    public ProductServiceImpl(ProductRepository productRepository, TempConverter tempConverter, CategoryService categoryService, CartService cartService, CartItemService cartItemService) {
         this.productRepository = productRepository;
         this.tempConverter = tempConverter;
         this.categoryService = categoryService;
+        this.cartService = cartService;
+        this.cartItemService = cartItemService;
     }
 
 
@@ -97,6 +105,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public ProductDto updateProduct(Integer productId, ProductDto productDto) {
 
         ProductDto currentProduct = getProductById(productId);
@@ -114,12 +123,20 @@ public class ProductServiceImpl implements ProductService {
 
         ProductEntity productEntitySaved = productRepository.save(productEntity);
 
+        cartItemService.updateItem(productId);
+        cartService.updateProductPriceFromAllCarts(productId);
+
         return tempConverter.entityToDto(productEntitySaved);
     }
 
     @Override
+    @Transactional
     public void deleteProductById(Integer productId) {
         getProductById(productId);
+
+        // TODO: ask the cart side to remove the product
+        cartService.removeProductFromAllCarts(productId);
+
         productRepository.deleteById(productId);
     }
 }
