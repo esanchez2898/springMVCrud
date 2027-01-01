@@ -253,15 +253,16 @@ public class TempConverterImpl implements TempConverter {
 
         Optional<List<OrderItemEntity>> itemEntitiesOptional = Optional.ofNullable(orderEntity.getOrderItems());
         List<Integer> itemIds = new ArrayList<>();
+        List<OrderItemDto> items = new ArrayList<>();
 
         if (itemEntitiesOptional.isPresent()) {
-            List<OrderItemEntity> itemEntities = itemEntitiesOptional.get();
-
-            for (OrderItemEntity item : itemEntities) {
+            for (OrderItemEntity item : itemEntitiesOptional.get()) {
                 itemIds.add(item.getId());
+                items.add(entityToDto(item)); // reuses the OrderItemEntity converter
             }
         }
         returnValue.setOrderItemIds(itemIds);
+        returnValue.setItems(items);
 
 
         Optional<OrderAddressValue> orderAddressValueOptional = Optional.ofNullable(orderEntity.getOrderAddress());
