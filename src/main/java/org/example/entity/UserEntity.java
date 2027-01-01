@@ -146,8 +146,8 @@ public class UserEntity implements UserDetails, Serializable {
 
     @Override
     public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
-        //return enabled == (byte) 1;
+        //return UserDetails.super.isEnabled();
+        return enabled == (byte) 1;
     }
 
 }
