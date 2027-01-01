@@ -21,6 +21,22 @@ public class OrderRepositoryImpl implements OrderRepository {
     private EntityManager entityManager;
 
     @Override
+    public List<OrderEntity> findAllByCustomerId(Integer customerId) {
+        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<OrderEntity> criteriaQuery = criteriaBuilder.createQuery(OrderEntity.class);
+        Root<OrderEntity> root = criteriaQuery.from(OrderEntity.class);
+
+        root.fetch("orderItems", JoinType.LEFT);
+
+        criteriaQuery.select(root)
+                .where(criteriaBuilder.equal(root.get("customerId"), customerId))
+                .orderBy(criteriaBuilder.desc(root.get("createdTime"))) // newest first
+                .distinct(true);
+
+        return entityManager.createQuery(criteriaQuery).getResultList();
+    }
+
+    @Override
     public List<OrderEntity> findAll() {
 
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();

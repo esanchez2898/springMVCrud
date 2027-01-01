@@ -1,0 +1,26 @@
+info:
+  name: 13 B cannot get the order of A
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/order/{{ordOrderId}}"
+  auth:
+    type: bearer
+    token: "{{ordTokenB}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 412", function () {
+          expect(res.status).to.equal(412);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

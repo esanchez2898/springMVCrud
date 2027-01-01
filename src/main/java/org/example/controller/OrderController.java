@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(value = "/api/order")
 public class OrderController {
@@ -19,6 +21,18 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+
+    @GetMapping(value = "/myOrders")
+    @PreAuthorize(value = "hasAuthority('ROLE_USER')")
+    public ResponseEntity<List<OrderDto>> getMyOrders() {
+        return new ResponseEntity<>(orderService.findMyOrders(), HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/{id}")
+    @PreAuthorize(value = "hasAuthority('ROLE_USER')")
+    public ResponseEntity<OrderDto> getMyOrderById(@PathVariable("id") Integer orderId) {
+        return new ResponseEntity<>(orderService.findMyOrderById(orderId), HttpStatus.OK);
+    }
 
     @PostMapping
     @PreAuthorize(value = "hasAuthority('ROLE_USER')")
@@ -32,4 +46,5 @@ public class OrderController {
         orderService.deleteById(orderId);
         return new ResponseEntity<>("Order " + orderId + " deleted.", HttpStatus.OK);
     }
+
 }
