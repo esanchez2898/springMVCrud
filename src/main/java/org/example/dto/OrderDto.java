@@ -12,6 +12,7 @@ public class OrderDto implements Serializable {
     private PurchaserDetailsDto purchaserDetails;
     private List<Integer> orderItemIds;
     private OrderAddressDto orderAddress;
+    private List<OrderItemDto> items;
 
     public Integer getId() {
         return id;
@@ -68,4 +69,13 @@ public class OrderDto implements Serializable {
     public void setCustomerId(Integer customerId) {
         this.customerId = customerId;
     }
+
+    public List<OrderItemDto> getItems() {
+        return items;
+    }
+
+    public void setItems(List<OrderItemDto> items) {
+        this.items = items;
+    }
+
 }
