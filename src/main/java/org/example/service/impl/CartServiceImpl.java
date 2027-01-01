@@ -1,7 +1,7 @@
 package org.example.service.impl;
 
 import jakarta.inject.Provider;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.example.converter.TempConverter;
 import org.example.dto.CartDto;
 import org.example.dto.CustomerDto;
@@ -61,6 +61,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void clearCart() {
         CustomerDto customerDto = customerServiceProvider.get().getCurrentCustomer();
 

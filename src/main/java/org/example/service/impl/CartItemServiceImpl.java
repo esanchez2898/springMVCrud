@@ -43,6 +43,7 @@ public class CartItemServiceImpl implements CartItemService {
     }
 
     @Override
+    @Transactional
     public CartItemDto addItem(Integer productId) {
 
         ProductDto productDto = productServiceProvider.get().getProductById(productId);
