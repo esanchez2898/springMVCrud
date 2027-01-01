@@ -105,6 +105,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public ProductDto updateProduct(Integer productId, ProductDto productDto) {
 
         ProductDto currentProduct = getProductById(productId);
