@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public interface OrderRepository {
 
+    List<OrderEntity> findAllByCustomerId(Integer customerId);
     List<OrderEntity> findAll();
     Optional<OrderEntity> findById(Integer orderId);
     OrderEntity save(OrderEntity orderEntity);

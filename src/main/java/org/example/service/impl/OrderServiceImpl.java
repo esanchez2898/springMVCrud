@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -46,6 +47,28 @@ public class OrderServiceImpl implements OrderService {
         this.productService = productService;
         this.addressService = addressService;
         this.userService = userService;
+    }
+
+    @Override
+    public List<OrderDto> findMyOrders() {
+        Integer customerId = customerService.getCurrentCustomer().getId();
+
+        return orderRepository.findAllByCustomerId(customerId)
+                .stream()
+                .map(tempConverter::entityToDto)
+                .toList();
+    }
+
+    @Override
+    public OrderDto findMyOrderById(Integer orderId) {
+        Integer customerId = customerService.getCurrentCustomer().getId();
+        OrderDto order = findById(orderId);
+
+        if (!Objects.equals(order.getCustomerId(), customerId)) {
+            throw new InstanceNotFoundException("Order with id " + orderId + " was not found");
+        }
+
+        return order;
     }
 
     @Override
