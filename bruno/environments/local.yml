@@ -2,11 +2,11 @@ name: local
 variables:
   - name: baseUrl
     value: http://localhost:8080
-    description: ""
   - name: adminEmail
     value: erick@gmail.com
-    description: ""
   - secret: true
     name: adminPassword
+    description: ""
   - secret: true
     name: userPassword
+    description: ""
