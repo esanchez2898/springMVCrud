@@ -21,8 +21,11 @@ No necesitas escribir manualmente los métodos entityManagerFactory(), getHikari
 
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
 import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
@@ -35,7 +38,12 @@ import java.util.Properties;
 
 @Configuration
 @EnableTransactionManagement
+@PropertySource("classpath:application.properties")
 public class JpaPersistence {
+
+    /** Spring Environment used to read application properties. */
+    @Autowired
+    private Environment environment;
 
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
@@ -74,7 +82,8 @@ public class JpaPersistence {
 
         // Database credentials.
         dataSource.setUsername("postgres");
-        dataSource.setPassword("1505");
+        dataSource.setPassword(environment.getRequiredProperty("dataSource.db-password"));
+
 
         return dataSource;
     }
