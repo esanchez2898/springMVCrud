@@ -28,6 +28,7 @@ public class ProductDto implements Serializable {
 
     @NotNull
     @PositiveOrZero
+    @DecimalMax(value = "90", inclusive = true, message = "Discount cannot exceed 90%")
     private Double discount;
 
     @NotEmpty

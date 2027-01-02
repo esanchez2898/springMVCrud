@@ -14,7 +14,7 @@ http:
         "categoryId": {{categoryId}},
         "price": 250.0,
         "stock": 20,
-        "discount": 10.0,
+        "discount": 90.0,
         "description": "Creamy cheesecake with berries",
         "imageURL": "https://example.com/cheesecake.jpg"
       }
